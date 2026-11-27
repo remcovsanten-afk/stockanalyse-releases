@@ -1,0 +1,19 @@
+# Keeps the free Render server of Stock Analyse awake (it sleeps after 15 minutes without visitors),
+# so the app opens immediately and the market-data cache stays warm.
+name: Stock Analyse wakker houden
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:          # manual run from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        run: |
+          curl -sS -m 120 -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" https://stockanalyse.onrender.com/api/config || true
